@@ -1,0 +1,44 @@
+name: Release launcher
+
+# Push a tag like v1.0.1 and this builds the exe and publishes it as a GitHub release.
+# Running launchers see the new release and offer "Update launcher".
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version from tag
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Tag must look like v1.2.3" }
+          $f = "src/Program.cs"
+          (Get-Content $f) `
+            -replace 'AssemblyVersion\("[^"]+"\)', "AssemblyVersion(`"$v.0`")" `
+            -replace 'AssemblyFileVersion\("[^"]+"\)', "AssemblyFileVersion(`"$v.0`")" | Set-Content $f
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash out\ClashPointGames-Launcher.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  ClashPointGames-Launcher.exe" | Out-File -Encoding ascii out\ClashPointGames-Launcher.exe.sha256
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" out\ClashPointGames-Launcher.exe out\ClashPointGames-Launcher.exe.sha256 `
+            --title "Launcher ${{ github.ref_name }}" --generate-notes
