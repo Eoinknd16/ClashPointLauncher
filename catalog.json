@@ -15,6 +15,18 @@
       "website": "https://clashpointgames.com",
       "repo": "Eoinknd16/ClashPointNexus",
       "comingSoon": true
+    },
+    {
+      "id": "roguelike",
+      "name": "RogueLike",
+      "kind": "game",
+      "tagline": "A third-person roguelike where your gun eats what you kill.",
+      "description": "A scavenger and a living gun. Hunt the creatures of Sunfall, feed the gun what you kill, and grow it new mutations. Early prototype.",
+      "accent": "#E8873A",
+      "repo": "Eoinknd16/RogueLike",
+      "asset": "RogueLike-*-win64.zip",
+      "exe": "RogueLike.exe",
+      "badge": "Prototype"
     }
   ]
 }
